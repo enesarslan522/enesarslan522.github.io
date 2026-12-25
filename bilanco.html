@@ -272,6 +272,66 @@ thead th{vertical-align:middle}
  });
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+/* RESİM OLARAK PAYLAŞ: </body> etiketinin hemen üstüne yapıştırın. */
+(function(){
+ const buton=document.createElement("button");
+ buton.type="button";
+ buton.className="hedef-buton";
+ buton.textContent="TABLOYU RESİM OLARAK PAYLAŞ";
+ document.querySelector(".ust-bilgi").appendChild(buton);
+
+ function onizlemeAc(adres){
+  const ortu=document.createElement("div");
+  ortu.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;overflow-y:auto";
+  const yazi=document.createElement("div");
+  yazi.textContent="Bilanço hazır. Paylaşmak için ekran görüntüsü alabilirsiniz.";
+  yazi.style.cssText="color:#fff;font-weight:bold;font-size:14px;text-align:center";
+  const resim=document.createElement("img");
+  resim.src=adres;
+  resim.alt="Aylık bilanço";
+  resim.style.cssText="max-width:100%;max-height:75vh;object-fit:contain;background:#fff;border-radius:4px";
+  const kapat=document.createElement("button");
+  kapat.type="button";
+  kapat.textContent="Kapat";
+  kapat.style.cssText="border:0;border-radius:8px;padding:12px 20px;background:#fff;font-weight:bold;font-size:14px;cursor:pointer";
+  kapat.addEventListener("click",()=>ortu.remove());
+  ortu.append(yazi,resim,kapat);
+  document.body.appendChild(ortu);
+ }
+
+ buton.addEventListener("click",async function(){
+  if(!window.html2canvas){ alert("Resim aracı yüklenemedi. İnternet bağlantısını kontrol edin."); return; }
+  buton.disabled=true;
+  try{
+   const tuval=await html2canvas(document.querySelector(".container"),{
+    scale:2,
+    backgroundColor:"#ffffff",
+    windowWidth:1500,
+    onclone:function(kopya){
+     /* Resimde butonlar gizlenir, kutular düz yazı olur, tablo tam görünür */
+     kopya.querySelectorAll("button,#hafizaBilgi").forEach(e=>e.style.display="none");
+     kopya.querySelectorAll(".tablo-alan").forEach(e=>e.style.overflow="visible");
+     kopya.querySelector(".container").style.width="1500px";
+     kopya.querySelectorAll(".container input,.container select").forEach(function(e){
+      const yazi=kopya.createElement("span");
+      yazi.textContent=e.tagName==="SELECT"?e.options[e.selectedIndex].text:e.value;
+      e.replaceWith(yazi);
+     });
+    }
+   });
+   onizlemeAc(tuval.toDataURL("image/png"));
+  }catch(e){
+   alert("Resim oluşturulamadı: "+e.message);
+  }finally{
+   buton.disabled=false;
+  }
+ });
+})();
+</script>
+
+
 <script>
 "use strict";
 
